@@ -400,13 +400,22 @@ def path_numbers(request):
 
 
 # ----------------new daily & yearly----------------------------------
-from django.shortcuts import render
-from datetime import datetime, timedelta
+# from django.shortcuts import render
+# from datetime import datetime, timedelta
 
-def all_period(request):
+
+def get_ordinal(day):
+    if 11 <= day % 100 <= 13:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
+    return f"{day}{suffix}"
+
+def jewish_birthday(request):
     # periods = Period.objects.all()
+    hebrew_birthday = None
 
-# -------------------jewish birthday-----------------------------
+# -------------------Hebrew birthday-----------------------------
         
 
     if request.method == 'POST':
@@ -425,7 +434,10 @@ def all_period(request):
                 hebrew_date = dates.GregorianDate(year, month, day).to_heb()
 
                 # Format the Hebrew date for display (day, month, year)
-                hebrew_birthday = f"{hebrew_date.day} {hebrew_date.month_name()} {hebrew_date.year}"
+                # hebrew_birthday = f"{hebrew_date.day} {hebrew_date.month_name()} {hebrew_date.year}"
+                
+                # Ordinal day: "5th Tishrei 5738"
+                hebrew_birthday = f"{get_ordinal(hebrew_date.day)} {hebrew_date.month_name()} {hebrew_date.year}"
 
             except (ValueError, TypeError):
                 # Handle invalid date input
@@ -439,7 +451,7 @@ def all_period(request):
 
     context = {
         
-
+        'hebrew_birthday': hebrew_birthday,
         'year': date_info['year'],
         'month_code': date_info['month_code'],
         'month_code2': date_info['month_code2'],

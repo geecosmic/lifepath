@@ -6,8 +6,8 @@ from . import views
 urlpatterns = [
   
     path('path_numbers/', path_numbers, name='path_numbers'),
-    # path('jewishbirthday/', views.all_period, name='all_period'),
-    path('jewishbirthday/', views.all_period, name='jewishbirthday'),
+    # path('hebrew-birthday/', views.jewish_birthday, name='hebrew_birthday'),
+    path('hebrew-birthday/', views.jewish_birthday, name='hebrew_birthday'),
 
     path('donate/', views.donate, name='donate'),
     path('contact/', views.contact, name='contact'),
