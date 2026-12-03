@@ -29,6 +29,10 @@ from pyluach import dates
 
 # from .forms import CustomUserCreationForm
 
+def anabekoach(request):
+    return render(request, 'anabekoach.html')
+
+
 def get_period_view(request):
     timezone = request.COOKIES.get('timezone', 'UTC')
     

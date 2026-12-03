@@ -1,0 +1,625 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ana Bekoach</title>
+  
+  <!-- Google Fonts: Frank Ruhl Libre + two extra Hebrew fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Noto+Serif+Hebrew:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #0b0f19;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 100dvh;
+      padding: 16px 12px;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    /* ========== FONT VARIABLES ========== */
+    :root {
+      --hebrew-font: 'Frank Ruhl Libre', serif;
+    }
+
+    /* Optional: self-hosted Stam font (uncomment + put the file in static/fonts/) */
+    
+    @font-face {
+      font-family: 'Shlomo Stam';
+      src: url('{% static "ShlomoStam.ttf" %}') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    
+
+    .header { width: 100%; text-align: center; direction: ltr; padding-top: 4px; }
+    .line-badge {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 1100px;
+      margin: auto 0;
+      direction: rtl;
+    }
+    @media (min-width: 768px) {
+      .stage { grid-template-columns: repeat(6, 1fr); gap: 20px; padding: 0 20px; }
+    }
+
+    .word-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 14px 6px;
+      transition: all 0.3s ease;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px) scale(0.97);
+    }
+    @media (min-width: 768px) {
+      .word-card { padding: 22px 16px; border-radius: 18px; }
+    }
+    .word-card.revealed {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+    .word-card.active {
+      border-color: rgba(251, 191, 36, 0.85);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.28);
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .top-letter {
+      font-family: var(--hebrew-font);
+      font-size: clamp(2.1rem, 7vw, 3.4rem);
+      font-weight: 700;
+      color: #fbbf24;
+      text-shadow: 0 0 14px rgba(251, 191, 36, 0.5);
+      line-height: 1;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid rgba(251, 191, 36, 0.25);
+      width: 80%;
+      text-align: center;
+    }
+    .hebrew-word {
+      font-family: var(--hebrew-font);
+      font-size: clamp(1.45rem, 5.2vw, 2.5rem);
+      font-weight: 500;
+      color: #f8fafc;
+      margin-bottom: 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .first-char { color: #fbbf24; font-weight: 700; }
+    .translit {
+      direction: ltr;
+      font-size: clamp(0.72rem, 2.6vw, 0.95rem);
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 520px;
+      direction: ltr;
+      padding-bottom: 6px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 4px;
+    }
+    .mode-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 10px 8px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      touch-action: manipulation;
+      transition: all 0.2s;
+    }
+    .mode-tab.active {
+      background: #fbbf24;
+      color: #0b0f19;
+    }
+
+    /* Font selector */
+    .font-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .font-row label {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+    .font-row select {
+      flex: 1;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+    }
+
+    .btn-row { display: flex; gap: 8px; width: 100%; }
+    button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 12px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      flex: 1;
+      text-align: center;
+      touch-action: manipulation;
+      font-family: 'Inter', sans-serif;
+    }
+    button.primary { background: #fbbf24; color: #0b0f19; border-color: #fbbf24; }
+    button.big { padding: 16px; font-size: 1rem; }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    button.loop-on {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    button.pulse {
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.5); }
+      50% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
+    }
+
+    .tap-hint {
+      position: fixed;
+      bottom: 8px;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.2);
+      direction: ltr;
+      display: none;
+    }
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      direction: ltr;
+      text-align: center;
+    }
+  </style>
+</head>
+<body onclick="restoreControls(event)">
+
+  <div class="header">
+    <div class="line-badge" id="lineIndicator">LINE 1 OF 8</div>
+  </div>
+
+  <div class="stage" id="stage"></div>
+
+  <div class="controls" id="controls">
+    <div class="error-banner" id="errorBanner">
+      ⚠️ Could not load audio. Make sure line1.mp3 … line8.mp3 are beside this file.
+    </div>
+
+    <audio id="a0" preload="auto" src="{% static 'audio/line1.mp3' %}"></audio>
+    <audio id="a1" preload="auto" src="{% static 'audio/line2.mp3' %}"></audio>
+    <audio id="a2" preload="auto" src="{% static 'audio/line3.mp3' %}"></audio>
+    <audio id="a3" preload="auto" src="{% static 'audio/line4.mp3' %}"></audio>
+    <audio id="a4" preload="auto" src="{% static 'audio/line5.mp3' %}"></audio>
+    <audio id="a5" preload="auto" src="{% static 'audio/line6.mp3' %}"></audio>
+    <audio id="a6" preload="auto" src="{% static 'audio/line7.mp3' %}"></audio>
+    <audio id="a7" preload="auto" src="{% static 'audio/line8.mp3' %}"></audio>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tabLearn" onclick="setMode('learn')">🎯 Learn a line</button>
+      <button class="mode-tab" id="tabPlayAll" onclick="setMode('all')">▶ Play all</button>
+    </div>
+
+    <!-- NEW: Font chooser -->
+    <div class="font-row">
+      <label for="fontSelect">Hebrew font:</label>
+      <select id="fontSelect" onchange="changeHebrewFont(this.value)">
+        <option value="'Shlomo Stam', serif">Shlomo Stam</option>
+        <option value="'Frank Ruhl Libre', serif">Frank Ruhl Libre (classic)</option>
+        <option value="'Noto Serif Hebrew', serif">Noto Serif Hebrew</option>
+        <option value="'Noto Sans Hebrew', sans-serif">Noto Sans Hebrew</option>
+        <!-- Uncomment this line after you add a Stam font file -->
+        <!-- <option value="'Stam Ashkenaz', 'Frank Ruhl Libre', serif">Stam / Sholom Stam style</option> -->
+      </select>
+    </div>
+
+    <div class="btn-row">
+      <button class="primary big" onclick="togglePlay()" id="playBtn">▶ Play Line 1</button>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="prevLine()" id="prevBtn">◀ Back</button>
+      <button onclick="nextLine()" id="nextBtn">Next ▶</button>
+    </div>
+
+    <div class="btn-row" id="loopRow">
+      <button onclick="toggleLoop()" id="loopBtn">🔁 Loop this line: OFF</button>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="restart()" id="restartBtn">Restart line</button>
+      <button onclick="hideControls(event)">Hide UI</button>
+    </div>
+  </div>
+
+  <div class="tap-hint" id="tapHint">Tap screen to show buttons</div>
+
+  <script>
+    // Rough sung-length weights for each word, per line (8 lines × 6 words).
+    const WORD_WEIGHTS = [
+      [3, 3, 4, 4, 3, 4],  // line 1
+      [3, 3, 3, 4, 3, 3],  // line 2
+      [2, 3, 4, 5, 4, 4],  // line 3
+      [4, 4, 4, 5, 3, 4],  // line 4
+      [3, 3, 4, 4, 3, 5],  // line 5
+      [3, 3, 4, 3, 4, 5],  // line 6
+      [5, 3, 4, 5, 4, 5],  // line 7
+      [3, 2, 3, 4, 3, 3]   // line 8 (Baruch Shem)
+    ];
+
+    const prayerLines = [
+      [
+        { letter: "א", word: "אָנָּא", translit: "Ana" },
+        { letter: "ב", word: "בְּכֹחַ", translit: "b'koach" },
+        { letter: "ג", word: "גְּדֻלַּת", translit: "g'dulat" },
+        { letter: "י", word: "יְמִינְךָ", translit: "y'mincha" },
+        { letter: "ת", word: "תַּתִּיר", translit: "tatir" },
+        { letter: "צ", word: "צְרוּרָה", translit: "tz'rurah" }
+      ],
+      [
+        { letter: "ק", word: "קַבֵּל", translit: "Kabel" },
+        { letter: "ר", word: "רִנַּת", translit: "rinat" },
+        { letter: "ע", word: "עַמְּךָ", translit: "am'cha" },
+        { letter: "ש", word: "שַׂגְּבֵנוּ", translit: "sag'veinu" },
+        { letter: "ט", word: "טַהֲרֵנוּ", translit: "tahareinu" },
+        { letter: "נ", word: "נוֹרָא", translit: "nora" }
+      ],
+      [
+        { letter: "נ", word: "נָא", translit: "Na" },
+        { letter: "ג", word: "גִבּוֹר", translit: "gibor" },
+        { letter: "ד", word: "דּוֹרְשֵׁי", translit: "dorshei" },
+        { letter: "י", word: "יִחוּדְךָ", translit: "yichud'cha" },
+        { letter: "כ", word: "כְּבָבַת", translit: "k'vavat" },
+        { letter: "ש", word: "שָׁמְרֵם", translit: "shamrem" }
+      ],
+      [
+        { letter: "ב", word: "בָּרְכֵם", translit: "Bar'chem" },
+        { letter: "ט", word: "טַהֲרֵם", translit: "taharem" },
+        { letter: "ר", word: "רַחֲמֵי", translit: "rachamei" },
+        { letter: "צ", word: "צִדְקָתְךָ", translit: "tzidkat'cha" },
+        { letter: "ת", word: "תָּמִיד", translit: "tamid" },
+        { letter: "ג", word: "גָּמְלֵם", translit: "gamlem" }
+      ],
+      [
+        { letter: "ח", word: "חָסִין", translit: "Chasin" },
+        { letter: "ק", word: "קָדוֹשׁ", translit: "kadosh" },
+        { letter: "ב", word: "בְּרוֹב", translit: "b'rov" },
+        { letter: "ט", word: "טוּבְךָ", translit: "tuv'cha" },
+        { letter: "נ", word: "נַהֵל", translit: "nahel" },
+        { letter: "ע", word: "עֲדָתֶךָ", translit: "adatecha" }
+      ],
+      [
+        { letter: "י", word: "יָחִיד", translit: "Yachid" },
+        { letter: "ג", word: "גֵּאֶה", translit: "ge'eh" },
+        { letter: "ל", word: "לְעַמְּךָ", translit: "l'am'cha" },
+        { letter: "פ", word: "פְּנֵה", translit: "p'neh" },
+        { letter: "ז", word: "זוֹכְרֵי", translit: "zochrei" },
+        { letter: "ק", word: "קְדֻשָּׁתֶךָ", translit: "k'dushatecha" }
+      ],
+      [
+        { letter: "ש", word: "שַׁוְעָתֵנוּ", translit: "Shav'ateinu" },
+        { letter: "ק", word: "קַבֵּל", translit: "kabel" },
+        { letter: "ו", word: "וּשְׁמַע", translit: "ush'ma" },
+        { letter: "צ", word: "צַעֲקָתֵנוּ", translit: "tza'akateinu" },
+        { letter: "י", word: "יוֹדֵעַ", translit: "yode'a" },
+        { letter: "ת", word: "תַּעֲלוּמוֹת", translit: "ta'alumot" }
+      ],
+      [
+        { letter: "ב", word: "בָּרוּךְ", translit: "Baruch" },
+        { letter: "ש", word: "שֵׁם", translit: "shem" },
+        { letter: "כ", word: "כְּבוֹד", translit: "k'vod" },
+        { letter: "מ", word: "מַלְכוּתוֹ", translit: "malchuto" },
+        { letter: "ל", word: "לְעוֹלָם", translit: "l'olam" },
+        { letter: "ו", word: "וָעֶד", translit: "va'ed" }
+      ]
+    ];
+
+    const TOTAL_LINES = 8;
+    const LAST_INDEX = TOTAL_LINES - 1;
+
+    let currentLine = 0;
+    let mode = 'learn';
+    let loopOn = false;
+
+    const players = Array.from({ length: TOTAL_LINES }, (_, i) => document.getElementById('a' + i));
+    const stage = document.getElementById('stage');
+    const lineIndicator = document.getElementById('lineIndicator');
+    const playBtn = document.getElementById('playBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const loopRow = document.getElementById('loopRow');
+    const loopBtn = document.getElementById('loopBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const errorBanner = document.getElementById('errorBanner');
+
+    players.forEach(p => p.addEventListener('error', () => {
+      errorBanner.style.display = 'block';
+    }));
+
+    // ========== FONT CHANGER ==========
+    function changeHebrewFont(fontStack) {
+      document.documentElement.style.setProperty('--hebrew-font', fontStack);
+      // Optional: remember the choice
+      try { localStorage.setItem('anaBekoachFont', fontStack); } catch(e) {}
+    }
+
+    // Restore saved font preference
+    (function() {
+      try {
+        const saved = localStorage.getItem('anaBekoachFont');
+        if (saved) {
+          document.documentElement.style.setProperty('--hebrew-font', saved);
+          const select = document.getElementById('fontSelect');
+          if (select) {
+            for (let opt of select.options) {
+              if (opt.value === saved) { opt.selected = true; break; }
+            }
+          }
+        }
+      } catch(e) {}
+    })();
+
+    function formatHebrewWord(word) {
+      const match = word.match(/^([\u05D0-\u05EA][\u0591-\u05C7]*)(.*)$/);
+      return match ? `<span class="first-char">${match[1]}</span>${match[2]}` : word;
+    }
+
+    function renderLine(lineIndex) {
+      currentLine = lineIndex;
+      stage.innerHTML = '';
+      //lineIndicator.textContent = (lineIndex === LAST_INDEX) ? 'END' : `LINE ${lineIndex + 1} OF ${LAST_INDEX}`;
+
+      lineIndicator.innerHTML = (lineIndex === LAST_INDEX) 
+  ? 'END<br><span style="font-size:0.72em; opacity:0.7;">say this line silently</span>' 
+  : `LINE ${lineIndex + 1} OF ${LAST_INDEX}`;
+      prayerLines[lineIndex].forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'word-card';
+        card.innerHTML = `
+          <div class="top-letter">${item.letter}</div>
+          <div class="hebrew-word">${formatHebrewWord(item.word)}</div>
+          <div class="translit">${item.translit}</div>
+        `;
+        stage.appendChild(card);
+      });
+
+      showUpToWord(5);
+      updateUI();
+    }
+
+    function showUpToWord(activeIndex) {
+      const cards = stage.querySelectorAll('.word-card');
+      cards.forEach((card, index) => {
+        card.classList.toggle('revealed', index <= activeIndex);
+        card.classList.toggle('active', index === activeIndex);
+      });
+    }
+
+    function estimateWordTime(i, duration) {
+      const start = 0.15;
+      const end = duration - 0.40;
+      const span = Math.max(0.1, end - start);
+
+      const w = WORD_WEIGHTS[currentLine];
+      const total = w.reduce((a, b) => a + b, 0);
+      let cum = 0;
+      for (let k = 0; k < i; k++) cum += w[k];
+
+      return start + span * (cum / total);
+    }
+
+    function syncWordsToAudio() {
+      const p = players[currentLine];
+      const t = p.currentTime;
+      const dur = p.duration || 0;
+      if (!dur) return;
+
+      let active = 0;
+      for (let i = 0; i < 6; i++) {
+        if (t >= estimateWordTime(i, dur)) active = i;
+        else break;
+      }
+      showUpToWord(active);
+    }
+
+    function updateUI() {
+      const p = players[currentLine];
+      const lineLabel = `Line ${currentLine + 1}`;
+      const isLast = currentLine >= LAST_INDEX;
+
+      if (p.paused) {
+        playBtn.textContent = (mode === 'all' && currentLine === 0)
+          ? '▶ Play all (from line 1)'
+          : `▶ Play ${lineLabel}`;
+      } else {
+        playBtn.textContent = `⏸ Pause`;
+      }
+
+      prevBtn.disabled = currentLine <= 0;
+      nextBtn.disabled = isLast;
+
+      loopRow.style.display = (mode === 'learn') ? 'flex' : 'none';
+      loopBtn.textContent = loopOn ? '🔁 Loop this line: ON' : '🔁 Loop this line: OFF';
+      loopBtn.classList.toggle('loop-on', loopOn);
+
+      restartBtn.textContent = (mode === 'learn') ? 'Restart line' : 'Restart all';
+
+      const shouldPulse = (mode === 'learn') && p.ended && !loopOn && !isLast;
+      nextBtn.classList.toggle('pulse', shouldPulse);
+    }
+
+    function pauseAll() {
+      players.forEach(p => { p.pause(); });
+    }
+
+    function playCurrent() {
+      pauseAll();
+      const p = players[currentLine];
+      p.currentTime = 0;
+      showUpToWord(-1);
+      p.play().catch(() => {});
+      updateUI();
+    }
+
+    function togglePlay() {
+      const p = players[currentLine];
+      if (p.paused) {
+        p.play().catch(() => {});
+      } else {
+        p.pause();
+      }
+      updateUI();
+    }
+
+    function nextLine() {
+      if (currentLine >= LAST_INDEX) return;
+      currentLine++;
+      renderLine(currentLine);
+      if (mode === 'all') playCurrent();
+    }
+
+    function prevLine() {
+      if (currentLine <= 0) return;
+      currentLine--;
+      renderLine(currentLine);
+      if (mode === 'all') playCurrent();
+    }
+
+    function restart() {
+      if (mode === 'learn') {
+        playCurrent();
+      } else {
+        currentLine = 0;
+        renderLine(0);
+        playCurrent();
+      }
+    }
+
+    function toggleLoop() {
+      loopOn = !loopOn;
+      updateUI();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById('tabLearn').classList.toggle('active', mode === 'learn');
+      document.getElementById('tabPlayAll').classList.toggle('active', mode === 'all');
+      updateUI();
+    }
+
+    players.forEach((p, idx) => {
+      p.addEventListener('timeupdate', () => {
+        if (idx !== currentLine) return;
+        syncWordsToAudio();
+      });
+
+      p.addEventListener('ended', () => {
+        if (idx !== currentLine) return;
+
+        if (mode === 'learn') {
+          if (loopOn) {
+            p.currentTime = 0;
+            p.play().catch(() => {});
+          } else {
+            updateUI();
+          }
+        } else {
+          if (idx < LAST_INDEX) {
+            nextLine();
+          } else {
+            updateUI();
+          }
+        }
+      });
+      p.addEventListener('play', updateUI);
+      p.addEventListener('pause', updateUI);
+    });
+
+    function hideControls(e) {
+      e.stopPropagation();
+      document.getElementById('controls').style.display = 'none';
+      document.getElementById('tapHint').style.display = 'block';
+    }
+
+    function restoreControls(e) {
+      const controls = document.getElementById('controls');
+      if (controls.style.display === 'none') {
+        controls.style.display = 'flex';
+        document.getElementById('tapHint').style.display = 'none';
+      }
+    }
+
+    renderLine(0);
+  </script>
+</body>
+</html>
